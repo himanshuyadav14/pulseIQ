@@ -1,39 +1,61 @@
 /**
- * @pulseiq/api — Express Server Entry Point
+ * Server Entry Point
  *
- * This is the main entry point for the PulseIQ backend.
- * In Step 2, this will be replaced with a full Express app setup.
+ * WHY THIS FILE EXISTS:
+ * This is the ONLY file that calls `app.listen()`. Separating it from app.ts
+ * means the Express app can be imported for integration testing without
+ * actually starting a server on a port.
  *
- * Architecture (from frozen design):
- *   Request → Middleware → Route → Controller → Service → Prisma → PostgreSQL
- *
- * Modules (to be built in Steps 5–9, 14):
- *   - Auth           (Step 5)
- *   - Workspaces     (Step 6)
- *   - Projects       (Step 7)
- *   - API Keys       (Step 8)
- *   - Events         (Step 9)
- *   - Analytics      (Step 14)
- *   - AI Insights    (Phase 1B)
+ * Also handles graceful shutdown — when the process receives SIGTERM (Docker
+ * stop, Railway deploy) or SIGINT (Ctrl+C), it:
+ *   1. Stops accepting new connections
+ *   2. Waits for in-flight requests to complete
+ *   3. Exits cleanly with code 0
  */
 
-import type { ApiSuccessResponse, ApiErrorResponse } from '@pulseiq/shared-types';
+import { createApp } from './app.js';
+import { env } from './config/env.js';
+import { logger } from './shared/logger.js';
 
-// ── Placeholder: verify shared-types import works ──
-const healthResponse: ApiSuccessResponse<{ status: string; timestamp: string }> = {
-  data: {
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-  },
-};
+const app = createApp();
 
-console.log('[PulseIQ API] Server placeholder');
-console.log('[PulseIQ API] Health check:', JSON.stringify(healthResponse));
-console.log('[PulseIQ API] shared-types import: OK');
+const server = app.listen(env.PORT, () => {
+  logger.info(
+    {
+      port: env.PORT,
+      env: env.NODE_ENV,
+      pid: process.pid,
+    },
+    `🚀 PulseIQ API running on http://localhost:${env.PORT}`,
+  );
+});
 
-// ── Type guard placeholder ──────────────────────
-function isErrorResponse(res: ApiSuccessResponse<unknown> | ApiErrorResponse): res is ApiErrorResponse {
-  return 'error' in res;
+// ── Graceful Shutdown ──────────────────────────────
+function shutdown(signal: string): void {
+  logger.info(`${signal} received — shutting down gracefully...`);
+
+  server.close(() => {
+    logger.info('HTTP server closed');
+    process.exit(0);
+  });
+
+  // Force shutdown after 10 seconds if connections don't close
+  setTimeout(() => {
+    logger.error('Forced shutdown — connections did not close in time');
+    process.exit(1);
+  }, 10_000);
 }
 
-export { healthResponse, isErrorResponse };
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+// ── Uncaught Exception Safety Net ──────────────────
+process.on('unhandledRejection', (reason) => {
+  logger.error({ reason }, 'Unhandled Promise Rejection');
+  // Don't exit — let the error handler deal with it
+});
+
+process.on('uncaughtException', (error) => {
+  logger.fatal({ error }, 'Uncaught Exception — shutting down');
+  process.exit(1);
+});
