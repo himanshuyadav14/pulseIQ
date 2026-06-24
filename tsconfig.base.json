@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    // ── Language & Emit ──────────────────────────
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022"],
+    "moduleResolution": "bundler",
+
+    // ── Strict Mode (all checks enabled) ────────
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": false,
+
+    // ── Interop ─────────────────────────────────
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+
+    // ── Output ──────────────────────────────────
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "dist",
+    "incremental": true,
+
+    // ── Skip checking node_modules types ────────
+    "skipLibCheck": true
+  },
+  "exclude": ["node_modules", "dist"]
+}

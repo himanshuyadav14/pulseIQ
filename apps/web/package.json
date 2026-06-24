@@ -1,0 +1,17 @@
+{
+  "name": "@pulseiq/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PulseIQ Frontend — React + Vite + TypeScript + Tailwind + Shadcn",
+  "scripts": {
+    "dev": "echo 'Vite not yet configured — run after Step 11'",
+    "build": "tsc",
+    "clean": "rm -rf dist .turbo",
+    "type-check": "tsc --noEmit",
+    "lint": "echo 'ESLint not yet configured'"
+  },
+  "dependencies": {
+    "@pulseiq/shared-types": "workspace:*"
+  }
+}

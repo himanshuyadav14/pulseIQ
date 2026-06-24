@@ -1,0 +1,32 @@
+{
+  "name": "pulseiq",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PulseIQ — AI-powered Product Analytics Platform",
+  "author": "Himanshu Yadav",
+  "license": "MIT",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "type-check": "turbo type-check",
+    "clean": "turbo clean && rm -rf node_modules",
+    "db:migrate": "turbo db:migrate --filter=@pulseiq/api",
+    "db:seed": "turbo db:seed --filter=@pulseiq/api",
+    "db:studio": "pnpm --filter @pulseiq/api exec prisma studio",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yaml,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yaml,yml}\"",
+    "validate-packages": "pnpm ls -r --depth 0",
+    "list-packages": "pnpm -r exec -- node -e \"const p=require('./package.json'); console.log(p.name + '@' + p.version)\""
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.15.4",
+  "devDependencies": {
+    "prettier": "^3.8.4",
+    "turbo": "^2.9.18",
+    "typescript": "^6.0.3"
+  }
+}

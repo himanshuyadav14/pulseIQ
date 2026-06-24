@@ -1,0 +1,17 @@
+{
+  "name": "@pulseiq/shared-types",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared TypeScript types and Zod validation schemas for PulseIQ",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist .turbo",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.24.0"
+  }
+}
